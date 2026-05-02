@@ -1,0 +1,19 @@
+{
+  "name": "telegram-ecommerce-mini",
+  "private": true,
+  "packageManager": "pnpm@9.12.3",
+  "scripts": {
+    "build": "pnpm --filter @mini/shared build && pnpm --filter @mini/api build && pnpm --filter @mini/web build",
+    "dev": "concurrently \"pnpm --filter @mini/api dev\" \"pnpm --filter @mini/web dev\"",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f postgres"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "typescript": "^5.6.3"
+  }
+}
