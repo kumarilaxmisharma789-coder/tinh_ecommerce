@@ -8,6 +8,20 @@ export const checkoutRouter = Router();
 
 type DeliveryMethod = "grab_express" | "standard" | "provincial";
 
+type TxClient = Omit<
+  typeof prisma,
+  "$connect" | "$disconnect" | "$on" | "$transaction" | "$extends" | "$use"
+>;
+
+type SummaryItem = {
+  productId: string;
+  quantity: number;
+  product: {
+    title: string;
+    price: number | { toString(): string };
+  };
+};
+
 const checkoutSchema = z.object({
   deliveryAddress: z.string().min(8).max(500),
   deliveryMethod: z.enum(["grab_express", "standard", "provincial"])
@@ -27,8 +41,8 @@ checkoutRouter.post("/", async (req, res, next) => {
     if (summary.items.length === 0) throw new AppError(400, "EMPTY_CART", "Cart is empty");
 
     const fee = getDeliveryFee(deliveryMethod);
-    const order = await prisma.$transaction(async (tx) => {
-      for (const item of summary.items) {
+    const order = await prisma.$transaction(async (tx: TxClient) => {
+      for (const item of summary.items as SummaryItem[]) {
         const product = await tx.product.findUnique({ where: { id: item.productId } });
         if (!product || product.stockQty < item.quantity) {
           throw new AppError(400, "OUT_OF_STOCK", `${item.product.title} is out of stock`);
@@ -52,13 +66,15 @@ checkoutRouter.post("/", async (req, res, next) => {
           total: summary.total + fee,
           status: "pending_payment",
           items: {
-            create: summary.items.map((item) => ({
-              productId: item.productId,
-              productTitle: item.product.title,
-              unitPrice: item.product.price,
-              quantity: item.quantity,
-              lineTotal: Number(item.product.price) * item.quantity
-            }))
+            createMany: {
+              data: (summary.items as SummaryItem[]).map((item: SummaryItem) => ({
+                productId: item.productId,
+                productTitle: item.product.title,
+                unitPrice: Number(item.product.price),
+                quantity: item.quantity,
+                lineTotal: Number(item.product.price) * item.quantity
+              }))
+            }
           }
         },
         include: { items: true }

@@ -1,7 +1,12 @@
-import { User } from "@prisma/client";
-
 export interface AuthContext {
-  user: User;
+  user: {
+    id: string;
+    telegramId: string;
+    username: string | null;
+    firstName: string | null;
+    lastName: string | null;
+    isAdmin: boolean;
+  };
 }
 
 export interface AppErrorShape {
