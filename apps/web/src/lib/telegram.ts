@@ -1,15 +1,5 @@
 "use client";
 
-declare global {
-  interface Window {
-    Telegram?: {
-      WebApp?: {
-        initData?: string;
-      };
-    };
-  }
-}
-
 const TOKEN_KEY = "mini_shop_token";
 
 export function getTelegramInitData(): string {
